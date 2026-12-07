@@ -1,6 +1,6 @@
 # Overview
 
-Analysis of Olist's Brazilian e-commerce dataset to explore sales trends, customer behavior, delivery performance, product categories, payment methods, and regional differences through an interactive dashboard with binder inspired design (HuggingFace)
+Analysis of Olist's Brazilian e-commerce dataset to explore sales trends, customer behavior, delivery performance, product categories, payment methods, and regional differences through an interactive dashboard with binder inspired design (HuggingFace and Motherduck use this type of style alot!)
 
 Just clone the repo and run bun start, it'll auto fetch the database and transform in a .duckdb file
 
