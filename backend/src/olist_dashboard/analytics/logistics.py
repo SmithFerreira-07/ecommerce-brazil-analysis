@@ -31,12 +31,12 @@ def get_logistics(db: AnalyticsDatabase, filters: DashboardFilters) -> dict[str,
         WITH bucket_defs(bucket_order, bucket) AS (
             VALUES
                 (1, '15+ days early'),
-                (2, '8–14 days early'),
-                (3, '3–7 days early'),
-                (4, '0–2 days early'),
-                (5, '1–3 days late'),
-                (6, '4–7 days late'),
-                (7, '8–14 days late'),
+                (2, '8-14 days early'),
+                (3, '3-7 days early'),
+                (4, '0-2 days early'),
+                (5, '1-3 days late'),
+                (6, '4-7 days late'),
+                (7, '8-14 days late'),
                 (8, '15+ days late')
         ),
         bucketed AS (
