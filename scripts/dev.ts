@@ -1,6 +1,9 @@
 import path from "node:path";
+import { ensureReady } from "./bootstrap";
 
 const rootDir = path.resolve(import.meta.dir, "..");
+
+await ensureReady(rootDir);
 
 const children = [
   Bun.spawn(

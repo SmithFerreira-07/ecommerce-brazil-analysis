@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "bun scripts/dev.ts",
-    "start": "bun run build && bun run backend",
+    "start": "bun scripts/start.ts",
     "backend": "uv --directory backend run uvicorn olist_dashboard.api:app --host 127.0.0.1 --port 8000",
     "backend:dev": "uv --directory backend run uvicorn olist_dashboard.api:app --host 127.0.0.1 --port 8000 --reload",
     "frontend": "bun --cwd frontend run dev",
