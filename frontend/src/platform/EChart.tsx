@@ -4,7 +4,7 @@ import { GeoComponent, GridComponent, MarkAreaComponent, TooltipComponent } from
 import * as echarts from "echarts/core";
 import { LabelLayout } from "echarts/features";
 import { SVGRenderer } from "echarts/renderers";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 echarts.use([
   BarChart,
@@ -34,17 +34,15 @@ interface EChartProps {
   onRendered?: (chart: echarts.ECharts) => void;
 }
 
-// mounts an svg echarts instance with auto-resize and click forwarding
+// draws a chart that resizes with its container and forwards clicks
 export function EChart({ option, height, ariaLabel, onItemClick, onRendered }: EChartProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const instanceRef = useRef<echarts.ECharts | null>(null);
   const clickHandlerRef = useRef(onItemClick);
   clickHandlerRef.current = onItemClick;
   const renderedRef = useRef(onRendered);
   renderedRef.current = onRendered;
 
-  useEffect(() => {
-    const el = containerRef.current;
+  const containerRef = useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
 
     const chart = echarts.init(el, undefined, { renderer: "svg" });

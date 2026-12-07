@@ -125,7 +125,7 @@ interface SliceControlsProps {
   onChange: (next: FilterState) => void;
 }
 
-// renders the global period, state, category, and status filter bar
+// shows shared date, state, category, and order-status filters
 export function SliceControls({ options, filters, onChange }: SliceControlsProps) {
   const months = useMemo(() => monthsBetween(options.min_date, options.max_date), [options]);
   const stateItems = useMemo(

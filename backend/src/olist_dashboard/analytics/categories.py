@@ -7,7 +7,7 @@ from olist_dashboard.db import AnalyticsDatabase
 from olist_dashboard.filters import DashboardFilters
 
 
-# ranks top product categories and top sellers by gmv
+# ranks product categories and sellers by total sales
 def get_categories(db: AnalyticsDatabase, filters: DashboardFilters) -> dict[str, Any]:
     where_sql, params = filters.to_sql_where(category_column="category_en")
 

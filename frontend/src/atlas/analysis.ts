@@ -4,7 +4,7 @@ function niceRound(value: number): number {
   return Math.round(value / magnitude) * magnitude;
 }
 
-// computes rounded quantile breakpoints for choropleth color buckets
+// calculates rounded map color thresholds that divide states into similarly sized groups
 export function classBreaks(values: readonly number[], classes: number): number[] {
   const sorted = [...values].filter(Number.isFinite).sort((a, b) => a - b);
   if (sorted.length === 0) return [];
@@ -35,7 +35,7 @@ export function breakLabels(breaks: readonly number[], format: (v: number) => st
   return labels;
 }
 
-// flags low-volume edge months so charts can draw them hollow
+// marks rows with low volume so charts can show their points as hollow
 export function thinMonths<T>(rows: readonly T[], volume: (row: T) => number, share = 0.05): Set<number> {
   const peak = Math.max(0, ...rows.map(volume));
   const thin = new Set<number>();

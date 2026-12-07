@@ -7,7 +7,7 @@ from olist_dashboard.db import AnalyticsDatabase
 from olist_dashboard.filters import DashboardFilters
 
 
-# calculates delivery speed stats, delay buckets, review impact, and monthly trend
+# summarizes delivery times and delays, compares delays with reviews, and tracks monthly trends
 def get_logistics(db: AnalyticsDatabase, filters: DashboardFilters) -> dict[str, Any]:
     where_sql, params = filters.to_sql_where()
 

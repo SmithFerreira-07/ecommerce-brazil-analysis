@@ -18,7 +18,7 @@ from olist_dashboard.db import AnalyticsDatabase, DatabaseNotReadyError
 from olist_dashboard.filters import DashboardFilters
 
 
-# extracts and validates filter query params for api routes
+# reads and checks filter values sent with API requests
 def parse_filters(
     start_date: Annotated[date | None, Query()] = None,
     end_date: Annotated[date | None, Query()] = None,
@@ -35,7 +35,7 @@ def parse_filters(
     )
 
 
-# wires up the fastapi routes, cors, and static spa fallback
+# sets up API routes, frontend access, and dashboard page fallback
 def create_app(database: AnalyticsDatabase | None = None) -> FastAPI:
     settings = load_settings()
     db = database if database is not None else AnalyticsDatabase(settings.db_path)

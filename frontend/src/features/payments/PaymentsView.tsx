@@ -270,7 +270,7 @@ interface Props {
   onClearFilters: () => void;
 }
 
-// renders the payments chapter with method shares, installments, and retention
+// shows payment methods, card installments, and repeat-customer rates
 export function PaymentsView({ filters, onClearFilters }: Props) {
   const state = useApiQuery(`/api/payments${buildFilterQuery(filters)}`, PaymentsSchema);
 

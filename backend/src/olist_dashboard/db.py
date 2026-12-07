@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -31,9 +31,9 @@ class AnalyticsDatabase:
         with duckdb.connect(str(self._db_path), read_only=True) as conn:
             return self._has_required_tables(conn)
 
-    # opens a read-only duckdb connection or reuses the shared one
+    # reuses the shared database connection or opens a read-only one
     @contextmanager
-    def connection(self) -> Iterator[duckdb.DuckDBPyConnection]:
+    def connection(self) -> Generator[duckdb.DuckDBPyConnection]:
         if self._shared_conn is not None:
             yield self._shared_conn
             return
@@ -48,7 +48,7 @@ class AnalyticsDatabase:
         finally:
             conn.close()
 
-    # runs a sql query and returns rows as dicts
+    # runs a SQL query and returns each result row as a dictionary
     def fetch_all(self, sql: str, params: Sequence[Any] = ()) -> list[dict[str, Any]]:
         with self.connection() as conn:
             cursor = conn.execute(sql, list(params))

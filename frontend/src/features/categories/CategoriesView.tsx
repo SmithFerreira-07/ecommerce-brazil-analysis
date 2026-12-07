@@ -336,7 +336,7 @@ interface Props {
   onClearFilters: () => void;
 }
 
-// renders the categories chapter with top categories, scatter plot, and sellers
+// shows leading product categories, a comparison chart, and top sellers
 export function CategoriesView({ filters, onSelectCategory, onClearFilters }: Props) {
   const sliceState = useApiQuery(`/api/categories${buildFilterQuery(filters)}`, CategoriesSchema);
   const contextState = useApiQuery(

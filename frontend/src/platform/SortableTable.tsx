@@ -21,7 +21,7 @@ interface SortableTableProps<Row> {
 
 const COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
-// renders a client-side sortable data table with accessible announcements
+// shows a sortable table and announces sorting changes for screen readers
 export function SortableTable<Row>({
   caption,
   rows,

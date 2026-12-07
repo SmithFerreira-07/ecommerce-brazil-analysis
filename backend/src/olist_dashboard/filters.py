@@ -15,7 +15,7 @@ class DashboardFilters:
     category: str | None = None
     status: str | None = None
 
-    # turns active dashboard filters into a parameterized sql where clause
+    # builds a SQL condition and values from the selected dashboard filters
     def to_sql_where(
         self, category_column: CategoryColumn = "primary_category"
     ) -> tuple[str, list[Any]]:

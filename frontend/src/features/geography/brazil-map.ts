@@ -36,7 +36,7 @@ export const STATE_CENTROIDS: ReadonlyMap<string, [number, number]> = new Map(
 
 let registered = false;
 
-// registers the brazil states geojson with echarts once
+// loads the Brazil state map into ECharts once
 export function ensureBrazilMap(): void {
   if (registered) return;
   echarts.registerMap("brazil", brazilGeoJson as Parameters<typeof echarts.registerMap>[1]);

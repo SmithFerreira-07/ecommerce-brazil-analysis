@@ -199,7 +199,7 @@ interface Props {
   onClearFilters: () => void;
 }
 
-// renders the geography chapter with the brazil choropleth map and city table
+// shows orders by state on a map and lists the top cities
 export function GeographyView({ filters, onSelectState, onClearFilters }: Props) {
   ensureBrazilMap();
   const state = useApiQuery(`/api/geography${buildFilterQuery(filters)}`, GeographySchema);

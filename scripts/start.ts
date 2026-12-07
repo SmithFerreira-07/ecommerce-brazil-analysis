@@ -36,7 +36,7 @@ async function shutdown(code: number) {
   try {
     server.kill();
   } catch {
-    // Server already exited.
+    // The server process has already stopped.
   }
   await server.exited;
   process.exit(code);

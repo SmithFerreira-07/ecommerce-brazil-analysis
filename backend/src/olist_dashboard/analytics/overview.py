@@ -7,7 +7,7 @@ from olist_dashboard.db import AnalyticsDatabase
 from olist_dashboard.filters import DashboardFilters
 
 
-# queries available date bounds, states, categories, and statuses for filter dropdowns
+# gets the date range, states, categories, and order statuses for the dashboard filters
 def get_filter_options(db: AnalyticsDatabase) -> dict[str, Any]:
     date_bounds = db.fetch_one(
         """
@@ -64,7 +64,7 @@ def get_filter_options(db: AnalyticsDatabase) -> dict[str, Any]:
     }
 
 
-# computes headline kpis, monthly trend, order statuses, and top states
+# calculates summary metrics, monthly trends, order statuses, and top states
 def get_overview(db: AnalyticsDatabase, filters: DashboardFilters) -> dict[str, Any]:
     where_sql, params = filters.to_sql_where()
 

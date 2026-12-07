@@ -1,4 +1,5 @@
-import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
+import { keepPreviousData, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { createElement, useState, type ReactNode } from "react";
 import type { ZodType } from "zod";
 
 export interface FilterState {
@@ -29,7 +30,7 @@ function lastDayOfMonth(month: string): string {
   return `${month}-${String(day).padStart(2, "0")}`;
 }
 
-// converts active filter state into api query parameters
+// adds selected filters to the URL used for an API request
 export function buildFilterQuery(filters: FilterState): string {
   const params = new URLSearchParams();
   if (filters.fromMonth) params.set("start_date", `${filters.fromMonth}-01`);
@@ -59,64 +60,38 @@ async function fetchValidated<T>(
   return schema.parse(raw);
 }
 
-const MAX_CACHE_ENTRIES = 64;
-
-const ApiCacheContext = createContext<Map<string, unknown> | null>(null);
-
 export function ApiCacheProvider({ children }: { children: ReactNode }) {
-  const [cache] = useState(() => new Map<string, unknown>());
-  return createElement(ApiCacheContext.Provider, { value: cache }, children);
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: Infinity,
+            retry: false,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+  return createElement(QueryClientProvider, { client }, children);
 }
 
-function readCached<T>(cache: Map<string, unknown> | null, path: string, schema: ZodType<T>): T | undefined {
-  if (!cache?.has(path)) return undefined;
-  const parsed = schema.safeParse(cache.get(path));
-  return parsed.success ? parsed.data : undefined;
-}
-
-function writeCached(cache: Map<string, unknown> | null, path: string, data: unknown): void {
-  if (!cache) return;
-  if (cache.has(path)) {
-    cache.delete(path);
-  } else if (cache.size >= MAX_CACHE_ENTRIES) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(path, data);
-}
-
-// fetches and caches a zod-validated api endpoint with abort cleanup
+// fetches API data, validates it with Zod, caches it via TanStack Query, and keeps prior data while refreshing
 export function useApiQuery<T>(path: string, schema: ZodType<T>): AsyncState<T> {
-  const cache = useContext(ApiCacheContext);
-  const [state, setState] = useState<AsyncState<T>>(() => {
-    const cached = readCached(cache, path, schema);
-    return cached !== undefined ? { kind: "ok", data: cached } : { kind: "loading" };
+  const query = useQuery({
+    queryKey: ["api", path],
+    queryFn: ({ signal }) => fetchValidated(path, schema, signal),
+    placeholderData: keepPreviousData,
   });
 
-  useEffect(() => {
-    const cached = readCached(cache, path, schema);
-    if (cached !== undefined) {
-      setState({ kind: "ok", data: cached });
-      return;
-    }
-    const controller = new AbortController();
-    setState((prev) =>
-      prev.kind === "ok" ? { kind: "ok", data: prev.data, refreshing: true } : { kind: "loading" },
-    );
-
-    fetchValidated(path, schema, controller.signal)
-      .then((data) => {
-        writeCached(cache, path, data);
-        setState({ kind: "ok", data });
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        const message = error instanceof Error ? error.message : "Unexpected API error";
-        setState({ kind: "failed", message });
-      });
-
-    return () => controller.abort();
-  }, [cache, path, schema]);
-
-  return state;
+  if (query.isError) {
+    const message = query.error instanceof Error ? query.error.message : "Unexpected API error";
+    return { kind: "failed", message };
+  }
+  if (query.data === undefined) {
+    return { kind: "loading" };
+  }
+  return query.isPlaceholderData || query.isFetching
+    ? { kind: "ok", data: query.data, refreshing: true }
+    : { kind: "ok", data: query.data };
 }

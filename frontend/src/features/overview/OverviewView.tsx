@@ -220,7 +220,7 @@ interface Props {
   onSelectStatus: (status: string) => void;
 }
 
-// renders the overview chapter with kpis, monthly trend, and status breakdown
+// shows summary metrics, monthly sales, and order-status breakdowns
 export function OverviewView({ filters, onClearFilters, onSelectStatus }: Props) {
   const state = useApiQuery(overviewPath(filters), OverviewSchema);
 

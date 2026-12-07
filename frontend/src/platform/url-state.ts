@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore, type SetStateAction } from "react";
 import type { FilterState } from "./api";
 import { isChapterId, type ChapterId } from "./theme";
 
@@ -9,9 +9,10 @@ interface AtlasLocation {
 
 const MONTH_RE = /^\d{4}-\d{2}$/;
 const STATE_RE = /^[A-Z]{2}$/;
+const listeners = new Set<() => void>();
 
-function readLocation(): AtlasLocation {
-  const params = new URLSearchParams(window.location.search);
+function readLocation(search: string): AtlasLocation {
+  const params = new URLSearchParams(search);
   const chapter = params.get("chapter");
   const pick = (key: string, valid: (v: string) => boolean) => {
     const value = params.get(key) ?? "";
@@ -41,18 +42,38 @@ function writeLocation({ chapter, filters }: AtlasLocation): void {
   const next = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
   if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
     window.history.replaceState(null, "", next);
+    for (const listener of listeners) listener();
   }
 }
 
-// syncs active chapter and filters with the browser url query string
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("popstate", listener);
+  };
+}
+
+function getSearchSnapshot(): string {
+  return window.location.search;
+}
+
+function setChapter(next: SetStateAction<ChapterId>): void {
+  const current = readLocation(window.location.search);
+  const chapter = typeof next === "function" ? next(current.chapter) : next;
+  writeLocation({ chapter, filters: current.filters });
+}
+
+function setFilters(next: SetStateAction<FilterState>): void {
+  const current = readLocation(window.location.search);
+  const filters = typeof next === "function" ? next(current.filters) : next;
+  writeLocation({ chapter: current.chapter, filters });
+}
+
+// keeps the selected section and filters in sync with the browser URL
 export function useAtlasLocation() {
-  const [initial] = useState(readLocation);
-  const [chapter, setChapter] = useState<ChapterId>(initial.chapter);
-  const [filters, setFilters] = useState<FilterState>(initial.filters);
-
-  useEffect(() => {
-    writeLocation({ chapter, filters });
-  }, [chapter, filters]);
-
+  const search = useSyncExternalStore(subscribe, getSearchSnapshot);
+  const { chapter, filters } = useMemo(() => readLocation(search), [search]);
   return { chapter, setChapter, filters, setFilters };
 }

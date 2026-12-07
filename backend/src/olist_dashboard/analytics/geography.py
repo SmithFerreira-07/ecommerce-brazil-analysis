@@ -8,7 +8,7 @@ from olist_dashboard.db import AnalyticsDatabase
 from olist_dashboard.filters import DashboardFilters
 
 
-# aggregates order metrics by state for the map and top 20 cities
+# summarizes orders by state for the map and lists the top 20 cities
 def get_geography(db: AnalyticsDatabase, filters: DashboardFilters) -> dict[str, Any]:
     map_where, map_params = replace(filters, state=None).to_sql_where()
     city_where, city_params = filters.to_sql_where()

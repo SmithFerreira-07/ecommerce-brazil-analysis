@@ -341,7 +341,7 @@ interface Props {
   onClearFilters: () => void;
 }
 
-// renders the delivery chapter with delay histogram, review scores, and monthly pace
+// shows delivery delays, review scores, and monthly delivery trends
 export function LogisticsView({ filters, onClearFilters }: Props) {
   const state = useApiQuery(`/api/logistics${buildFilterQuery(filters)}`, LogisticsSchema);
 

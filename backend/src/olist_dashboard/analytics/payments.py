@@ -6,7 +6,7 @@ from olist_dashboard.db import AnalyticsDatabase
 from olist_dashboard.filters import DashboardFilters
 
 
-# breaks down payment methods, credit card installments, and repeat customer rate
+# compares payment methods, card installments, and repeat-customer rates
 def get_payments(db: AnalyticsDatabase, filters: DashboardFilters) -> dict[str, Any]:
     where_sql, params = filters.to_sql_where()
 

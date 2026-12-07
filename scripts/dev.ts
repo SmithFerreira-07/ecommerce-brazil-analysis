@@ -33,7 +33,7 @@ async function shutdown(code: number) {
     try {
       child.kill();
     } catch {
-      // Child already exited.
+      // The child process has already stopped.
     }
   }
 

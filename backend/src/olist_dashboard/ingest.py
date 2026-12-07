@@ -24,7 +24,7 @@ OPTIONAL_CSV_TABLES: dict[str, str] = {
 }
 
 
-# builds the denormalized fact tables from the raw csv tables
+# combines raw CSV tables into tables ready for analysis
 def build_analytical_tables(conn: duckdb.DuckDBPyConnection) -> None:
     conn.execute(
         """
@@ -189,7 +189,7 @@ def _load_csv_table(conn: duckdb.DuckDBPyConnection, table_name: str, csv_path: 
     return _count_rows(conn, table_name)
 
 
-# loads olist csvs into a temp duckdb file and swaps it into place
+# loads CSV files into a temporary database, then replaces the target database
 def ingest_from_directory(source_dir: Path, db_path: Path) -> dict[str, int]:
     missing = [
         filename for filename in CSV_TABLES.values() if not (source_dir / filename).is_file()

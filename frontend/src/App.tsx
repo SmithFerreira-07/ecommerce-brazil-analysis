@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { FilterOptionsSchema, SliceControls } from "./atlas/SliceControls";
 import { CategoriesView } from "./features/categories/CategoriesView";
 import { GeographyView } from "./features/geography/GeographyView";
@@ -19,20 +19,18 @@ export function App() {
   );
 }
 
-// main dashboard shell with sticky header, chapter tabs, and global filter bar
+function observeMastheadHeight(el: HTMLElement | null) {
+  if (!el) return;
+  const observer = new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--masthead-h", `${el.offsetHeight}px`);
+  });
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
+// sets up the dashboard header, section tabs, and shared filters
 function Atlas() {
   const { chapter, setChapter, filters, setFilters } = useAtlasLocation();
-  const mastheadRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const el = mastheadRef.current;
-    if (!el) return;
-    const observer = new ResizeObserver(() => {
-      document.documentElement.style.setProperty("--masthead-h", `${el.offsetHeight}px`);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
   const optionsState = useApiQuery("/api/filters/options", FilterOptionsSchema);
   const totalsState = useApiQuery(overviewPath(filters), OverviewSchema);
 
@@ -63,7 +61,7 @@ function Atlas() {
       }}
       style={{ "--tint": activeMeta.tint } as CSSProperties}
     >
-      <header ref={mastheadRef} className="masthead">
+      <header ref={observeMastheadHeight} className="masthead">
         <div className="running-head">
           <p className="running-title">
             <b>Brazil e-commerce</b>
