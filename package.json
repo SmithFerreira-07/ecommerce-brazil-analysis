@@ -1,0 +1,15 @@
+{
+  "name": "brazil-ecommerce",
+  "private": true,
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "start": "bun run build && bun run backend",
+    "backend": "uv --directory backend run uvicorn olist_dashboard.api:app --host 127.0.0.1 --port 8000",
+    "backend:dev": "uv --directory backend run uvicorn olist_dashboard.api:app --host 127.0.0.1 --port 8000 --reload",
+    "frontend": "bun --cwd frontend run dev",
+    "build": "bun --cwd frontend run build",
+    "setup": "uv --directory backend sync && bun --cwd frontend install",
+    "fetch": "uv --directory backend run olist-fetch",
+    "test": "uv --directory backend run pytest && bun --cwd frontend run typecheck && bun --cwd frontend run vitest run"
+  }
+}
