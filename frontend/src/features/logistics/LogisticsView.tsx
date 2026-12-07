@@ -4,7 +4,7 @@ import { z } from "zod";
 import { thinMonths, weightedMean } from "../../atlas/analysis";
 import { Chapter, ChapterGate, type Finding } from "../../atlas/Chapter";
 import { Legend, Plate } from "../../atlas/Plate";
-import { buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
+import { apiQueryOptions, buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
 import {
   axisLabel,
   axisLine,
@@ -47,6 +47,10 @@ const LogisticsSchema = z.object({
 
 type LogisticsData = z.infer<typeof LogisticsSchema>;
 type DelayRow = LogisticsData["delay_histogram"][number];
+
+export function logisticsQuery(filters: FilterState) {
+  return apiQueryOptions(["logistics", filters], `/api/logistics${buildFilterQuery(filters)}`, LogisticsSchema);
+}
 
 const META = chapterById("delivery");
 const TITLE = "Late deliveries cost stars";
@@ -343,7 +347,7 @@ interface Props {
 
 // shows delivery delays, review scores, and monthly delivery trends
 export function LogisticsView({ filters, onClearFilters }: Props) {
-  const state = useApiQuery(`/api/logistics${buildFilterQuery(filters)}`, LogisticsSchema);
+  const state = useApiQuery(logisticsQuery(filters));
 
   return (
     <ChapterGate

@@ -1,4 +1,10 @@
-import { keepPreviousData, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  QueryClient,
+  QueryClientProvider,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query";
 import { createElement, useState, type ReactNode } from "react";
 import type { ZodType } from "zod";
 
@@ -21,7 +27,7 @@ export const EMPTY_FILTERS: FilterState = {
 export type AsyncState<T> =
   | { kind: "loading" }
   | { kind: "ok"; data: T; refreshing?: boolean }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; message: string; retry: () => void };
 
 function lastDayOfMonth(month: string): string {
   const [year, mon] = month.split("-").map(Number);
@@ -67,6 +73,7 @@ export function ApiCacheProvider({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: Infinity,
+            gcTime: 30 * 60 * 1000,
             retry: false,
             refetchOnWindowFocus: false,
           },
@@ -76,17 +83,40 @@ export function ApiCacheProvider({ children }: { children: ReactNode }) {
   return createElement(QueryClientProvider, { client }, children);
 }
 
-// fetches API data, validates it with Zod, caches it via TanStack Query, and keeps prior data while refreshing
-export function useApiQuery<T>(path: string, schema: ZodType<T>): AsyncState<T> {
-  const query = useQuery({
-    queryKey: ["api", path],
+// builds typed TanStack Query options with structured keys and Zod validation
+export function apiQueryOptions<T>(
+  key: readonly unknown[],
+  path: string,
+  schema: ZodType<T>,
+  extra?: { gcTime?: number },
+) {
+  return queryOptions({
+    queryKey: ["api", ...key] as const,
     queryFn: ({ signal }) => fetchValidated(path, schema, signal),
+    ...extra,
+  });
+}
+
+// fetches API data using shared queryOptions, keeping prior data while refreshing, and exposes retry on error
+export function useApiQuery<T, TSelected = T>(
+  options: ReturnType<typeof apiQueryOptions<T>>,
+  select?: (data: T) => TSelected,
+): AsyncState<TSelected> {
+  const query = useQuery({
+    ...options,
     placeholderData: keepPreviousData,
+    select,
   });
 
   if (query.isError) {
     const message = query.error instanceof Error ? query.error.message : "Unexpected API error";
-    return { kind: "failed", message };
+    return {
+      kind: "failed",
+      message,
+      retry: () => {
+        void query.refetch();
+      },
+    };
   }
   if (query.data === undefined) {
     return { kind: "loading" };

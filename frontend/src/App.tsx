@@ -1,11 +1,12 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { type CSSProperties } from "react";
-import { FilterOptionsSchema, SliceControls } from "./atlas/SliceControls";
-import { CategoriesView } from "./features/categories/CategoriesView";
-import { GeographyView } from "./features/geography/GeographyView";
-import { LogisticsView } from "./features/logistics/LogisticsView";
-import { OverviewSchema, overviewPath, OverviewView } from "./features/overview/OverviewView";
-import { PaymentsView } from "./features/payments/PaymentsView";
+import { filterOptionsQuery, SliceControls } from "./atlas/SliceControls";
+import { categoriesQuery, CategoriesView } from "./features/categories/CategoriesView";
+import { geographyQuery, GeographyView } from "./features/geography/GeographyView";
+import { logisticsQuery, LogisticsView } from "./features/logistics/LogisticsView";
+import { overviewQuery, OverviewView } from "./features/overview/OverviewView";
+import { paymentsQuery, PaymentsView } from "./features/payments/PaymentsView";
 import { ApiCacheProvider, EMPTY_FILTERS, useApiQuery, type FilterState } from "./platform/api";
 import { formatBrlCompact, formatInt, formatMonth } from "./platform/format";
 import { chapterById, CHAPTERS, isChapterId, type ChapterId } from "./platform/theme";
@@ -30,15 +31,40 @@ function observeMastheadHeight(el: HTMLElement | null) {
 
 // sets up the dashboard header, section tabs, and shared filters
 function Atlas() {
+  const queryClient = useQueryClient();
   const { chapter, setChapter, filters, setFilters } = useAtlasLocation();
-  const optionsState = useApiQuery("/api/filters/options", FilterOptionsSchema);
-  const totalsState = useApiQuery(overviewPath(filters), OverviewSchema);
+  const optionsState = useApiQuery(filterOptionsQuery());
+  const totalsState = useApiQuery(overviewQuery(filters), (data) => data.kpis);
 
   const patch = (next: Partial<FilterState>) => setFilters((prev) => ({ ...prev, ...next }));
   const clear = () => setFilters(EMPTY_FILTERS);
   const onSelectState = (state: string) => patch({ state });
   const onSelectCategory = (category: string) => patch({ category });
   const onSelectStatus = (status: string) => patch({ status });
+
+  const prefetchChapter = (id: ChapterId) => {
+    const swallow = () => {};
+    switch (id) {
+      case "overview":
+        void queryClient.query(overviewQuery(filters)).catch(swallow);
+        break;
+      case "geography":
+        void queryClient.query(geographyQuery(filters)).catch(swallow);
+        break;
+      case "delivery":
+        void queryClient.query(logisticsQuery(filters)).catch(swallow);
+        break;
+      case "categories":
+        void queryClient.query(categoriesQuery(filters)).catch(swallow);
+        if (filters.category) {
+          void queryClient.query(categoriesQuery({ ...filters, category: "" })).catch(swallow);
+        }
+        break;
+      case "payments":
+        void queryClient.query(paymentsQuery(filters)).catch(swallow);
+        break;
+    }
+  };
 
   const goTo = (next: ChapterId) => {
     setChapter(next);
@@ -49,7 +75,7 @@ function Atlas() {
   };
 
   const options = optionsState.kind === "ok" ? optionsState.data : null;
-  const totals = totalsState.kind === "ok" ? totalsState.data.kpis : null;
+  const totals = totalsState.kind === "ok" ? totalsState.data : null;
   const activeMeta = chapterById(chapter);
 
   return (
@@ -108,6 +134,8 @@ function Atlas() {
                 value={c.id}
                 className="tab"
                 style={{ "--tab-tint": c.tint } as CSSProperties}
+                onMouseEnter={() => prefetchChapter(c.id)}
+                onFocus={() => prefetchChapter(c.id)}
               >
                 <span className="tab-no" aria-hidden="true">
                   {c.number}
@@ -149,6 +177,7 @@ function Atlas() {
             className="thumb"
             data-active={c.id === chapter ? "" : undefined}
             style={{ "--tab-tint": c.tint } as CSSProperties}
+            onMouseEnter={() => prefetchChapter(c.id)}
             onClick={() => goTo(c.id)}
           >
             {c.number}

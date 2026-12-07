@@ -6,7 +6,7 @@ import { Chapter, ChapterGate, type Finding } from "../../atlas/Chapter";
 import { categoryInSentence, categoryName, cityName } from "../../atlas/names";
 import { Plate } from "../../atlas/Plate";
 import { stateName } from "../../atlas/states";
-import { buildFilterQuery, useApiQuery, type AsyncState, type FilterState } from "../../platform/api";
+import { apiQueryOptions, buildFilterQuery, useApiQuery, type AsyncState, type FilterState } from "../../platform/api";
 import {
   axisLabel,
   axisLine,
@@ -63,6 +63,10 @@ type CategoriesData = z.infer<typeof CategoriesSchema>;
 type CategoryRow = z.infer<typeof CategoryRowSchema>;
 type SellerRow = z.infer<typeof SellerRowSchema>;
 
+export function categoriesQuery(filters: FilterState) {
+  return apiQueryOptions(["categories", filters], `/api/categories${buildFilterQuery(filters)}`, CategoriesSchema);
+}
+
 const META = chapterById("categories");
 const TITLE = "Top categories and sellers";
 const PLATE_TITLES = [
@@ -88,8 +92,18 @@ function ordinal(n: number): string {
 
 function combineStates<A, B>(a: AsyncState<A>, b: AsyncState<B>): AsyncState<{ slice: A; context: B }> {
   if (a.kind === "loading" || b.kind === "loading") return { kind: "loading" };
-  if (a.kind === "failed") return { kind: "failed", message: a.message };
-  if (b.kind === "failed") return { kind: "failed", message: b.message };
+  if (a.kind === "failed" && b.kind === "failed") {
+    return {
+      kind: "failed",
+      message: a.message,
+      retry: () => {
+        a.retry();
+        b.retry();
+      },
+    };
+  }
+  if (a.kind === "failed") return { kind: "failed", message: a.message, retry: a.retry };
+  if (b.kind === "failed") return { kind: "failed", message: b.message, retry: b.retry };
   return { kind: "ok", data: { slice: a.data, context: b.data }, refreshing: a.refreshing || b.refreshing };
 }
 
@@ -338,11 +352,8 @@ interface Props {
 
 // shows leading product categories, a comparison chart, and top sellers
 export function CategoriesView({ filters, onSelectCategory, onClearFilters }: Props) {
-  const sliceState = useApiQuery(`/api/categories${buildFilterQuery(filters)}`, CategoriesSchema);
-  const contextState = useApiQuery(
-    `/api/categories${buildFilterQuery({ ...filters, category: "" })}`,
-    CategoriesSchema,
-  );
+  const sliceState = useApiQuery(categoriesQuery(filters));
+  const contextState = useApiQuery(categoriesQuery({ ...filters, category: "" }));
   const combined = combineStates(sliceState, contextState);
 
   return (

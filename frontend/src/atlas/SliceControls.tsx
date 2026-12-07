@@ -22,7 +22,7 @@ import {
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { useMemo } from "react";
 import { z } from "zod";
-import { EMPTY_FILTERS, hasActiveFilter, type FilterState } from "../platform/api";
+import { apiQueryOptions, EMPTY_FILTERS, hasActiveFilter, type FilterState } from "../platform/api";
 import { formatMonth, humanizeSlug } from "../platform/format";
 import { categoryName } from "./names";
 import { STATE_NAMES } from "./states";
@@ -35,6 +35,12 @@ export const FilterOptionsSchema = z.object({
   categories: z.array(z.string()),
   statuses: z.array(z.string()),
 });
+
+export function filterOptionsQuery() {
+  return apiQueryOptions(["filters", "options"], "/api/filters/options", FilterOptionsSchema, {
+    gcTime: Infinity,
+  });
+}
 
 type FilterOptions = z.infer<typeof FilterOptionsSchema>;
 

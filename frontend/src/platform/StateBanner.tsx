@@ -9,15 +9,20 @@ export function LoadingNote({ label }: { label: string }) {
   );
 }
 
-export function ErrorNote({ message }: { message: string }) {
+export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="state-note state-note-error" role="alert">
       <p className="state-head">Could not reach the API.</p>
       <p>
-        Start the server with <code>bun dev</code> (or <code>bun start</code>) and reload. If it is already running,
+        Start the server with <code>bun dev</code> (or <code>bun start</code>) and try again. If it is already running,
         build the database with <code>bun run fetch</code>.
       </p>
       <p className="state-detail">{message}</p>
+      {onRetry ? (
+        <Button className="text-button" onClick={onRetry}>
+          Try again
+        </Button>
+      ) : null}
     </div>
   );
 }

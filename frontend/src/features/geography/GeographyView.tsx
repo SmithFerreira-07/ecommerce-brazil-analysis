@@ -10,7 +10,7 @@ import { Chapter, ChapterGate, type Finding } from "../../atlas/Chapter";
 import { cityName } from "../../atlas/names";
 import { GRID_COLUMNS, GRID_ROWS, Legend, Plate } from "../../atlas/Plate";
 import { stateName } from "../../atlas/states";
-import { buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
+import { apiQueryOptions, buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
 import { EChart, type echarts } from "../../platform/EChart";
 import {
   formatBrl,
@@ -43,6 +43,10 @@ const GeographySchema = z.object({
 });
 
 type GeographyData = z.infer<typeof GeographySchema>;
+
+export function geographyQuery(filters: FilterState) {
+  return apiQueryOptions(["geography", filters], `/api/geography${buildFilterQuery(filters)}`, GeographySchema);
+}
 
 const CITY_COLUMNS: readonly TableColumn<CityRow>[] = [
   { id: "city", label: "City", type: "text", value: (r) => r.city, render: (r) => `${cityName(r.city)}, ${r.state}` },
@@ -202,7 +206,7 @@ interface Props {
 // shows orders by state on a map and lists the top cities
 export function GeographyView({ filters, onSelectState, onClearFilters }: Props) {
   ensureBrazilMap();
-  const state = useApiQuery(`/api/geography${buildFilterQuery(filters)}`, GeographySchema);
+  const state = useApiQuery(geographyQuery(filters));
 
   return (
     <ChapterGate

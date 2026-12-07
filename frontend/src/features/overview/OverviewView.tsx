@@ -5,7 +5,7 @@ import { z } from "zod";
 import { maxBy, sum, thinMonths } from "../../atlas/analysis";
 import { Chapter, ChapterGate, type Finding } from "../../atlas/Chapter";
 import { Plate } from "../../atlas/Plate";
-import { buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
+import { apiQueryOptions, buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
 import {
   axisLabel,
   axisLine,
@@ -50,8 +50,8 @@ export const OverviewSchema = z.object({
 type OverviewData = z.infer<typeof OverviewSchema>;
 type MonthlyRow = OverviewData["monthly_trend"][number];
 
-export function overviewPath(filters: FilterState): string {
-  return `/api/overview${buildFilterQuery(filters)}`;
+export function overviewQuery(filters: FilterState) {
+  return apiQueryOptions(["overview", filters], `/api/overview${buildFilterQuery(filters)}`, OverviewSchema);
 }
 
 const META = chapterById("overview");
@@ -222,7 +222,7 @@ interface Props {
 
 // shows summary metrics, monthly sales, and order-status breakdowns
 export function OverviewView({ filters, onClearFilters, onSelectStatus }: Props) {
-  const state = useApiQuery(overviewPath(filters), OverviewSchema);
+  const state = useApiQuery(overviewQuery(filters));
 
   return (
     <ChapterGate

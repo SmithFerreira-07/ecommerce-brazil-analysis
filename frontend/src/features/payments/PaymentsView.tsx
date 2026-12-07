@@ -4,7 +4,7 @@ import { z } from "zod";
 import { sum, thinMonths } from "../../atlas/analysis";
 import { Chapter, ChapterGate, type Finding } from "../../atlas/Chapter";
 import { Legend, Plate } from "../../atlas/Plate";
-import { buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
+import { apiQueryOptions, buildFilterQuery, useApiQuery, type FilterState } from "../../platform/api";
 import {
   axisLabel,
   axisLine,
@@ -56,6 +56,10 @@ const PaymentsSchema = z.object({
 });
 
 type PaymentsData = z.infer<typeof PaymentsSchema>;
+
+export function paymentsQuery(filters: FilterState) {
+  return apiQueryOptions(["payments", filters], `/api/payments${buildFilterQuery(filters)}`, PaymentsSchema);
+}
 
 const METHOD_LABELS: Record<string, { label: string; note: string }> = {
   credit_card: { label: "Credit card", note: "often split into monthly installments" },
@@ -272,7 +276,7 @@ interface Props {
 
 // shows payment methods, card installments, and repeat-customer rates
 export function PaymentsView({ filters, onClearFilters }: Props) {
-  const state = useApiQuery(`/api/payments${buildFilterQuery(filters)}`, PaymentsSchema);
+  const state = useApiQuery(paymentsQuery(filters));
 
   return (
     <ChapterGate

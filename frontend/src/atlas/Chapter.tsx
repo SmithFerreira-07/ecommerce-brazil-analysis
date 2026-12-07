@@ -130,7 +130,16 @@ export function ChapterGate<T>({
   if (state.kind === "loading")
     return <Chapter meta={meta} title={title} findings={null} status={<LoadingNote label={loadingLabel} />}>{null}</Chapter>;
   if (state.kind === "failed")
-    return <Chapter meta={meta} title={title} findings={null} status={<ErrorNote message={state.message} />}>{null}</Chapter>;
+    return (
+      <Chapter
+        meta={meta}
+        title={title}
+        findings={null}
+        status={<ErrorNote message={state.message} onRetry={state.retry} />}
+      >
+        {null}
+      </Chapter>
+    );
   if (isEmpty(state.data))
     return (
       <Chapter meta={meta} title={title} findings={null} status={<EmptyNote onClear={onClearFilters} />}>
