@@ -1,14 +1,9 @@
 # Overview
 
-{Important!  Do not say in this section that this is college assignment.  Talk about what you are trying to accomplish as a software engineer to further your learning.}
+Analysis of Olist's Brazilian e-commerce dataset to explore sales trends, customer behavior, delivery performance, product categories, payment methods, and regional differences through an interactive dashboard with binder inspired design (HuggingFace)
 
-{Provide a description of the data set that you are analyzing.  Include the link of where you obtained the data.}
-
-{Describe your purpose for writing this software to analyze the data.}
-
-{Provide a link to your YouTube demonstration.  It should be a 4-5 minute demo of the data set, the questions and answers, the code running and a walkthrough of the code.}
-
-[Software Demo Video](http://youtube.link.goes.here)
+[Software Demo Video] ON RUBRIC
+[Dataset Source](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
 # Data Analysis Results
 
@@ -16,15 +11,14 @@
 
 # Development Environment
 
-{Describe the tools that you used to develop the software}
-
-{Describe the programming language that you used and any libraries.}
+I used Python with FastAPI for the backend calculations and Typescript/React with TanStack Query for the frontend, for the database I used DuckDB
+for the tooling I used Bun and UV, echarts for the charts with Zod validation, lucide for icons and svgs
 
 # Useful Websites
 
-{Make a list of websites that you found helpful in this project}
-* [Web Site Name](http://url.link.goes.here)
-* [Web Site Name](http://url.link.goes.here)
+* [Motherduck DuckDB Cheat Sheet](https://motherduck.com/duckdb-cheatsheet-full/)
+* [TanStack Query Docs](https://tanstack.com/query/latest/docs/framework/react/overview)
+
 
 # Future Work
 
